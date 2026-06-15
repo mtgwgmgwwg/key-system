@@ -1,15 +1,79 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Key System</title>
+    <meta charset="UTF-8">
+    <title>Key System Ultimate</title>
     <style>
-        body { background-color: #111; color: #00FFFF; font-family: monospace; text-align: center; padding-top: 50px; }
-        button { background: #000; border: 1px solid #00FFFF; color: #00FFFF; padding: 15px 30px; cursor: pointer; }
+        body { margin: 0; background: #000; color: #fff; font-family: sans-serif; text-align: center; }
+        .stage { padding-top: 50px; height: 100vh; }
+        
+        /* ステージ1・2用 */
+        #whiteBtn { background: #fff; color: #000; padding: 15px 30px; border: none; cursor: not-allowed; }
+        .circle { width: 80px; height: 80px; border: 2px solid #fff; border-radius: 50%; display: inline-block; margin: 10px; line-height: 80px; }
+        
+        /* ステージ3・4用 */
+        .rainbow { background: linear-gradient(45deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f); animation: rainbow 2s infinite; }
+        @keyframes rainbow { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+        #keyBtn { padding: 20px 40px; font-size: 24px; cursor: not-allowed; background: #333; color: #888; border: none; }
+        .enabled { background: #fff !important; color: #000 !important; cursor: pointer !important; }
+        .enemy { position: absolute; font-size: 50px; cursor: pointer; }
     </style>
 </head>
 <body>
-    <h1>SYSTEM AUTHENTICATION</h1>
-    <p>広告を通過してキーを取得してください。</p>
-    <button onclick="alert('ここに広告リンクへ飛ぶ処理を入れるよ！')">GET KEY</button>
+
+<div id="app">
+    <div id="s1" class="stage">
+        <h2>keyの入手場所</h2>
+        <button id="whiteBtn" disabled>10秒待機...</button>
+    </div>
+</div>
+
+<script>
+    let state = { stage: 1, progress: 0 };
+    const key = "jgtgmgtwgmgtgmgjgygdgtpmjpmgdgwpmpwwpwwwwwppjpoptgdgtgmpjgwgntgwgmgtgmptpmjptgmmjgtgmgmz5|6jjgjpmpm";
+
+    // ステージ1のタイマー
+    let t = 10;
+    const b = document.getElementById('whiteBtn');
+    const timer = setInterval(() => {
+        t--;
+        if(t <= 0) {
+            clearInterval(timer);
+            b.innerText = "Key確認したシステム";
+            b.disabled = false;
+            b.onclick = () => { if(Math.random()<0.1) showS3(); else { window.open("https://x.com", "_blank"); showS2(); }};
+        } else b.innerText = t + "秒待機...";
+    }, 1000);
+
+    function showS2() {
+        document.getElementById('app').innerHTML = `
+            <div class="stage"><h2>ミッション</h2>
+            ${[1,2,3,4,5].map(i => `<div class="circle" id="c${i}">${i}</div>`).join('')}
+            </div>`;
+        // ここに以前のタスク判定処理を統合
+    }
+
+    function showS3() {
+        document.getElementById('app').className = 'rainbow stage';
+        document.getElementById('app').innerHTML = `
+            <h1 onclick="miniGame()">タスクのクリア</h1>
+            <p id="kp">key獲得 ${state.progress}/2</p>
+            <button id="keyBtn" ${state.progress>=2?'class="enabled"':''} onclick="copy()">+keyを獲得</button>`;
+    }
+
+    function miniGame() {
+        if(Math.random()<0.05) window.location.href="https://google.com";
+        document.body.style.background = state.progress == 0 ? '#000' : '#500';
+        const e = document.createElement('div');
+        e.className = 'enemy'; e.innerText = '👾';
+        document.body.appendChild(e);
+        setInterval(() => { e.style.top = Math.random()*80+'vh'; e.style.left = Math.random()*80+'vw'; }, state.progress == 0 ? 800 : 300);
+        e.onclick = () => { state.progress++; alert('獲得！'); location.reload(); };
+    }
+
+    function copy() {
+        if(state.progress >= 2) { navigator.clipboard.writeText(key); alert("コピー完了！"); }
+    }
+</script>
 </body>
 </html>
